@@ -1,8 +1,11 @@
 package com.russianmontparnasse.persistence;
 
 import com.russianmontparnasse.news.*;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -152,7 +155,12 @@ public class NewsPersistenceService {
     }
 
     public Optional<ProcessedNewsArticle> findNextUnpublished() {
-        return newsArticleRepository.findFirstByStatusAndRelevantTrueAndPublishedFalseOrderByIdAsc(NewsProcessingStatus.PROCESSED)
+        LocalDate minDate = LocalDate.now(ZoneId.of("Europe/Paris")).minusDays(6);
+        return newsArticleRepository.findRecentUnpublished(
+                NewsProcessingStatus.PROCESSED,
+                        minDate.toString(),
+                        PageRequest.of(0,1))
+                .stream().findFirst()
                 .map(entity -> {
                     NewsArticle article = new NewsArticle(
                             entity.getTitle(),

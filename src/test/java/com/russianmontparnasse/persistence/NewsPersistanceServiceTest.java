@@ -6,6 +6,8 @@ import com.russianmontparnasse.news.NewsProcessingStatus;
 import com.russianmontparnasse.news.ProcessedNewsArticle;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -159,8 +161,10 @@ class NewsPersistenceServiceTest {
 
     @Test
     void shouldReturnEmptyWhenNoUnpublishedArticles(){
-        when(newsArticleRepository.findFirstByStatusAndRelevantTrueAndPublishedFalseOrderByIdAsc(NewsProcessingStatus.PROCESSED))
-                .thenReturn(Optional.empty());
+        when(newsArticleRepository.findRecentUnpublished(eq(NewsProcessingStatus.PROCESSED),
+                anyString(),
+                any(Pageable.class)))
+                .thenReturn(List.of());
 
         Optional<ProcessedNewsArticle> result = newsPersistenceService.findNextUnpublished();
 
@@ -179,11 +183,11 @@ class NewsPersistenceServiceTest {
         entity.setKeyPoint("Главный вывод");
         entity.setCategory(NewsCategory.OTHER);
 
-        when(newsArticleRepository
-                .findFirstByStatusAndRelevantTrueAndPublishedFalseOrderByIdAsc(
-                        NewsProcessingStatus.PROCESSED
-                ))
-                .thenReturn(Optional.of(entity));
+        when(newsArticleRepository.findRecentUnpublished(
+                eq(NewsProcessingStatus.PROCESSED),
+                anyString(),
+                any(Pageable.class)
+        )).thenReturn(List.of(entity));
 
         Optional<ProcessedNewsArticle> result =
                 newsPersistenceService.findNextUnpublished();
@@ -198,6 +202,12 @@ class NewsPersistenceServiceTest {
         assertEquals("Подробное описание новости", processed.summary().summary());
         assertEquals("Главный вывод", processed.summary().keyPoint());
         assertEquals(NewsCategory.OTHER, processed.category());
+
+        verify(newsArticleRepository).findRecentUnpublished(
+                eq(NewsProcessingStatus.PROCESSED),
+                anyString(),
+                eq(PageRequest.of(0, 1))
+        );
     }
 
 }
