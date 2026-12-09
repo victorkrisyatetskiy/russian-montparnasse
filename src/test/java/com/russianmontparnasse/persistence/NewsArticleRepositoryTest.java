@@ -1,6 +1,8 @@
 package com.russianmontparnasse.persistence;
 
 import com.russianmontparnasse.news.NewsProcessingStatus;
+import com.russianmontparnasse.news.NewsSource;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -20,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class NewsArticleRepositoryTest {
     @Autowired
     private NewsArticleRepository newsArticleRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void shouldFindMostRecentUnpublishedArticle() {
@@ -168,6 +173,25 @@ public class NewsArticleRepositoryTest {
 
         assertEquals(1, result.size());
         assertEquals(boundaryArticle.getLink(), result.get(0).getLink());
+    }
+
+    @Test
+    void shouldSaveAndReadArticleSource() {
+        NewsArticleEntity entity = new NewsArticleEntity(
+                "INSEE article",
+                "https://www.insee.fr/fr/statistiques/123",
+                "2026-12-09",
+                NewsSource.INSEE
+        );
+
+        NewsArticleEntity saved = newsArticleRepository.saveAndFlush(entity);
+
+        entityManager.clear();
+
+        NewsArticleEntity found = newsArticleRepository.findById(saved.getId())
+                .orElseThrow();
+
+        assertEquals(NewsSource.INSEE, found.getSource());
     }
 
 }

@@ -21,13 +21,15 @@ class NewsMapperTest {
         RssItem rssItem = new RssItem(title, link, publishedDate);
 
         // When
-        NewsArticle newsArticle = newsMapper.mapToNewsArticle(rssItem);
+        NewsArticle newsArticle = newsMapper.mapToNewsArticle(
+                rssItem, NewsSource.SERVICE_PUBLIC);
 
         // Then
         assertNotNull(newsArticle);
         assertEquals(title, newsArticle.title());
         assertEquals(link, newsArticle.link());
         assertEquals(publishedDate, newsArticle.publishedDate());
+        assertEquals(NewsSource.SERVICE_PUBLIC, newsArticle.source());
     }
 
     @Test
@@ -35,10 +37,40 @@ class NewsMapperTest {
         // When
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> newsMapper.mapToNewsArticle((RssItem) null)
+                () -> newsMapper.mapToNewsArticle(
+                        (RssItem) null, NewsSource.SERVICE_PUBLIC)
         );
 
         // Then
         assertEquals("RssItem cannot be null", exception.getMessage());
+    }
+    @Test
+    void shouldMapRssItemWithInseeSource() {
+        RssItem rssItem = new RssItem(
+                "INSEE article",
+                "https://www.insee.fr/fr/statistiques/123",
+                "2026-12-09"
+        );
+
+        NewsArticle newsArticle = newsMapper.mapToNewsArticle(
+                rssItem,
+                NewsSource.INSEE
+        );
+
+        assertEquals(NewsSource.INSEE, newsArticle.source());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenSourceIsNull() {
+        RssItem rssItem = new RssItem(
+                "Test article",
+                "https://example.com/article",
+                "2026-12-09"
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> newsMapper.mapToNewsArticle(rssItem, null)
+        );
     }
 }

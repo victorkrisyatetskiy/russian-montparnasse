@@ -20,10 +20,10 @@ class NewsDuplicateFilterTest {
     @Test
     void testRemoveDuplicateNonNullLinks() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01"));
-        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02"));
-        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03")); // Duplicate link
-        articles.add(new NewsArticle("Title 4", "https://example.com/3", "2023-01-04"));
+        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03", NewsSource.SERVICE_PUBLIC)); // Duplicate link
+        articles.add(new NewsArticle("Title 4", "https://example.com/3", "2023-01-04", NewsSource.SERVICE_PUBLIC));
 
         List<NewsArticle> result = newsDuplicateFilter.removeDuplicates(articles);
 
@@ -36,10 +36,10 @@ class NewsDuplicateFilterTest {
     @Test
     void testOriginalOrderPreserved() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01"));
-        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02"));
-        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03")); // Duplicate link
-        articles.add(new NewsArticle("Title 4", "https://example.com/3", "2023-01-04"));
+        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03", NewsSource.SERVICE_PUBLIC)); // Duplicate link
+        articles.add(new NewsArticle("Title 4", "https://example.com/3", "2023-01-04", NewsSource.SERVICE_PUBLIC));
 
         List<NewsArticle> result = newsDuplicateFilter.removeDuplicates(articles);
 
@@ -52,10 +52,10 @@ class NewsDuplicateFilterTest {
     @Test
     void testAllArticlesWithNullLinksPreserved() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", null, "2023-01-01"));
-        articles.add(new NewsArticle("Title 2", "https://example.com/1", "2023-01-02"));
-        articles.add(new NewsArticle("Title 3", null, "2023-01-03")); // Null link preserved
-        articles.add(new NewsArticle("Title 4", "https://example.com/1", "2023-01-04")); // Duplicate link
+        articles.add(new NewsArticle("Title 1", null, "2023-01-01", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/1", "2023-01-02", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", null, "2023-01-03", NewsSource.SERVICE_PUBLIC)); // Null link preserved
+        articles.add(new NewsArticle("Title 4", "https://example.com/1", "2023-01-04", NewsSource.SERVICE_PUBLIC)); // Duplicate link
 
         List<NewsArticle> result = newsDuplicateFilter.removeDuplicates(articles);
 
@@ -87,9 +87,9 @@ class NewsDuplicateFilterTest {
     @Test
     void testOriginalInputListNotModified() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01"));
-        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02"));
-        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03"));
+        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03", NewsSource.SERVICE_PUBLIC));
 
         List<NewsArticle> articlesCopy = new ArrayList<>(articles);
 

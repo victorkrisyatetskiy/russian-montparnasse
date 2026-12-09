@@ -62,7 +62,8 @@ public class NewsPreviewIntegrationTest {
         NewsArticle newsArticle = new NewsArticle(
                 summary.title(),
                 article,
-                null
+                null,
+                NewsSource.SERVICE_PUBLIC
         );
 
         String telegramMessage = telegramMessageFormatter.format(
@@ -119,7 +120,8 @@ public class NewsPreviewIntegrationTest {
                 NewsArticle article = new NewsArticle(
                         item.title(),
                         item.link(),
-                        item.publishedDate()
+                        item.publishedDate(),
+                        NewsSource.SERVICE_PUBLIC
                 );
 
                 String message = telegramMessageFormatter.format(

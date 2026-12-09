@@ -2,7 +2,6 @@ package com.russianmontparnasse.news;
 
 import com.russianmontparnasse.persistence.NewsPersistenceService;
 import com.russianmontparnasse.rss.RssFeedReader;
-import com.russianmontparnasse.rss.RssItem;
 import com.russianmontparnasse.telegram.TelegramMessageFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,8 +33,8 @@ public class NewsImportService {
 
     private final NewsPublicationService newsPublicationService;
 
-    @Value("${rss.feed.urls}")
-    private List<String> rssUrls;
+    @Value("${rss.feed.service-public.urls}")
+    private List<String> servicePublicRssUrls;
 
     public NewsImportService(
             RssFeedReader rssFeedReader,
@@ -60,19 +59,27 @@ public class NewsImportService {
         this.newsPublicationService = newsPublicationService;
     }
 
+    private List<NewsArticle> readArticles(
+            List<String> rssUrls,
+            NewsSource source
+    ) {
+        return rssUrls.stream()
+                .flatMap(url -> rssFeedReader.read(url).stream())
+                .map(item -> newsMapper.mapToNewsArticle(item, source))
+                .toList();
+    }
+
     public void importNews() {
         try {
 
-            logger.info("Starting news import job, reading {} RSS feeds", rssUrls.size());
+            logger.info("Starting news import job");
 
-            List<RssItem> rssItems = rssUrls.stream().flatMap(url -> rssFeedReader.read(url).stream()).toList();
-            logger.info("Successfully read {} RSS items", rssItems.size());
+            List<NewsArticle> articles = readArticles(
+                    servicePublicRssUrls,
+                    NewsSource.SERVICE_PUBLIC
+            );
 
-            List<NewsArticle> articles = rssItems.stream()
-                    .map(newsMapper::mapToNewsArticle)
-                    .toList();
-            logger.info("Mapped {} RSS items to news articles", articles.size());
-
+            logger.info("Imported {} news articles", articles.size());
             List<NewsArticle> uniqueArticles = newsDuplicateFilter.removeDuplicates(articles);
             logger.info("{} unique news articles remain after duplicate filtering", uniqueArticles.size());
 

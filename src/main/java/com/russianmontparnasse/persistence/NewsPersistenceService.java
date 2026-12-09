@@ -41,7 +41,8 @@ public class NewsPersistenceService {
                 NewsArticleEntity entity = new NewsArticleEntity(
                         article.title(),
                         article.link(),
-                        article.publishedDate()
+                        article.publishedDate(),
+                        article.source()
                 );
                 newsArticleRepository.save(entity);
                 savedArticles.add(article);
@@ -54,7 +55,8 @@ public class NewsPersistenceService {
         return newsArticleRepository.findByStatus(status).stream().map(entity -> new NewsArticle(
                 entity.getTitle(),
                 entity.getLink(),
-                entity.getPublishedDate()
+                entity.getPublishedDate(),
+                entity.getSource()
         )).toList();
     }
 
@@ -64,7 +66,8 @@ public class NewsPersistenceService {
                     NewsArticle article = new NewsArticle(
                             entity.getTitle(),
                             entity.getLink(),
-                            entity.getPublishedDate()
+                            entity.getPublishedDate(),
+                            entity.getSource()
                     );
                     NewsSummary summary = new NewsSummary(
                             entity.getRussianTitle(),
@@ -139,7 +142,8 @@ public class NewsPersistenceService {
         NewsArticle article = new NewsArticle(
                 entity.getTitle(),
                 entity.getLink(),
-                entity.getPublishedDate()
+                entity.getPublishedDate(),
+                entity.getSource()
         );
 
         NewsSummary summary = new NewsSummary(
@@ -165,7 +169,8 @@ public class NewsPersistenceService {
                     NewsArticle article = new NewsArticle(
                             entity.getTitle(),
                             entity.getLink(),
-                            entity.getPublishedDate()
+                            entity.getPublishedDate(),
+                            entity.getSource()
                     );
 
                     NewsSummary summary = new NewsSummary(

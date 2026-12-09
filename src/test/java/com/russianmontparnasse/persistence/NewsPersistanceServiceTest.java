@@ -1,9 +1,6 @@
 package com.russianmontparnasse.persistence;
 
-import com.russianmontparnasse.news.NewsArticle;
-import com.russianmontparnasse.news.NewsCategory;
-import com.russianmontparnasse.news.NewsProcessingStatus;
-import com.russianmontparnasse.news.ProcessedNewsArticle;
+import com.russianmontparnasse.news.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
@@ -23,8 +20,8 @@ class NewsPersistenceServiceTest {
 
     @Test
     void testOnlyNewArticlesAreSaved() {
-        NewsArticle oldArticle = new NewsArticle("Existing Title", "http://existing-link.com", "2023-10-15");
-        NewsArticle newArticle = new NewsArticle("New Title", "http://new-link.com", "2023-10-16");
+        NewsArticle oldArticle = new NewsArticle("Existing Title", "http://existing-link.com", "2023-10-15", NewsSource.SERVICE_PUBLIC);
+        NewsArticle newArticle = new NewsArticle("New Title", "http://new-link.com", "2023-10-16", NewsSource.SERVICE_PUBLIC);
         when(newsArticleRepository.existsByLink("http://existing-link.com")).thenReturn(true);
         when(newsArticleRepository.existsByLink("http://new-link.com")).thenReturn(false);
 
@@ -54,7 +51,7 @@ class NewsPersistenceServiceTest {
     @Test
     void testInputListIsNotModified() {
         List<NewsArticle> originalList = new ArrayList<>();
-        originalList.add(new NewsArticle("Title", "http://link.com", "2023-10-17"));
+        originalList.add(new NewsArticle("Title", "http://link.com", "2023-10-17", NewsSource.SERVICE_PUBLIC));
         List<NewsArticle> copy = new ArrayList<>(originalList);
 
         newsPersistenceService.saveNews(originalList);
@@ -68,7 +65,7 @@ class NewsPersistenceServiceTest {
                 "Test article",
                 "https://example.com/article",
                 "2026-09-15"
-        );
+        , NewsSource.SERVICE_PUBLIC);
         when(newsArticleRepository.findByLink("https://example.com/article")).thenReturn(Optional.of(entity));
 
         newsPersistenceService.updateStatus("https://example.com/article", NewsProcessingStatus.PROCESSED);
@@ -82,7 +79,7 @@ class NewsPersistenceServiceTest {
                 "Failed article",
                 "https://example.com/article",
                 "2026-09-15"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         entity.setStatus(NewsProcessingStatus.FAILED);
 
@@ -104,7 +101,7 @@ class NewsPersistenceServiceTest {
                 "French title",
                 "https://example.com/article",
                 "2026-09-23"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         entity.setStatus(NewsProcessingStatus.PROCESSED);
         entity.setRelevant(true);
@@ -139,7 +136,7 @@ class NewsPersistenceServiceTest {
                 "French title",
                 "https://example.com/article",
                 "2026-09-23"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         entity.setStatus(NewsProcessingStatus.PROCESSED);
         entity.setRelevant(true);

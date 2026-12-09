@@ -25,8 +25,8 @@ class NewsControllerTest {
 
     @Test
     void testGetAllNews() throws Exception {
-        NewsArticle article1 = new NewsArticle("Title 1", "https://example.com/1", "2023-10-01T10:00:00");
-        NewsArticle article2 = new NewsArticle("Title 2", "https://example.com/2", "2023-10-02T12:30:00");
+        NewsArticle article1 = new NewsArticle("Title 1", "https://example.com/1", "2023-10-01T10:00:00", NewsSource.SERVICE_PUBLIC);
+        NewsArticle article2 = new NewsArticle("Title 2", "https://example.com/2", "2023-10-02T12:30:00", NewsSource.SERVICE_PUBLIC);
 
         List<NewsArticle> mockNewsArticles = List.of(article1, article2);
 

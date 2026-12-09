@@ -46,11 +46,11 @@ public class NewsImportServiceTest {
 
         );
 
-        ReflectionTestUtils.setField(service, "rssUrls", List.of("https://example.com/rss"));
+        ReflectionTestUtils.setField(service, "servicePublicRssUrls", List.of("https://example.com/rss"));
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", "2026-09-04");
+        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", "2026-09-04", NewsSource.SERVICE_PUBLIC);
 
 
         NewsSummary summary = new NewsSummary(
@@ -61,7 +61,8 @@ public class NewsImportServiceTest {
         when(rssFeedReader.read("https://example.com/rss"))
                 .thenReturn(List.of(rssItem));
 
-        when(newsMapper.mapToNewsArticle(rssItem))
+        when(newsMapper.mapToNewsArticle(
+                rssItem, NewsSource.SERVICE_PUBLIC))
                 .thenReturn(article);
 
         when(newsDuplicateFilter.removeDuplicates(List.of(article)))
@@ -132,15 +133,16 @@ public class NewsImportServiceTest {
                 newsPublicationService
         );
 
-        ReflectionTestUtils.setField(service, "rssUrls", List.of("https://example.rss"));
+        ReflectionTestUtils.setField(service, "servicePublicRssUrls", List.of("https://example.rss"));
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.rss", "2026-09-04");
+        NewsArticle article = new NewsArticle("Test article", "https://example.rss", "2026-09-04", NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.rss")).thenReturn(List.of(rssItem));
 
-        when(newsMapper.mapToNewsArticle(rssItem)).thenReturn(article);
+        when(newsMapper.mapToNewsArticle(
+                rssItem, NewsSource.SERVICE_PUBLIC)).thenReturn(article);
 
         when(newsDuplicateFilter.removeDuplicates(List.of(article))).thenReturn(List.of(article));
 
@@ -182,7 +184,7 @@ public class NewsImportServiceTest {
         );
         ReflectionTestUtils.setField(
                 service,
-                "rssUrls",
+                "servicePublicRssUrls",
                 List.of("https://example.com/rss")
         );
 
@@ -193,13 +195,13 @@ public class NewsImportServiceTest {
                 "First article",
                 "https://example.com/first",
                 "2026-09-09"
-        );
+                , NewsSource.SERVICE_PUBLIC);
 
         NewsArticle secondArticle = new NewsArticle(
                 "Second article",
                 "https://example.com/second",
                 "2026-09-09"
-        );
+                , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary secondSummary = new NewsSummary(
                 "Second Russian title",
@@ -209,9 +211,13 @@ public class NewsImportServiceTest {
 
         when(rssFeedReader.read("https://example.com/rss")).thenReturn(List.of(firstRssItem, secondRssItem));
 
-        when(newsMapper.mapToNewsArticle(firstRssItem)).thenReturn(firstArticle);
-        when(newsMapper.mapToNewsArticle(secondRssItem)).thenReturn(secondArticle);
+        when(newsMapper.mapToNewsArticle(
+                firstRssItem, NewsSource.SERVICE_PUBLIC))
+                .thenReturn(firstArticle);
 
+        when(newsMapper.mapToNewsArticle(
+                secondRssItem, NewsSource.SERVICE_PUBLIC))
+                .thenReturn(secondArticle);
         when(newsDuplicateFilter.removeDuplicates(List.of(firstArticle, secondArticle))).thenReturn(List.of(firstArticle, secondArticle));
 
         when(newsPersistenceService.saveNews(List.of(firstArticle, secondArticle))).thenReturn(List.of(firstArticle, secondArticle));
@@ -256,7 +262,7 @@ public class NewsImportServiceTest {
 
         ReflectionTestUtils.setField(
                 service,
-                "rssUrls",
+                "servicePublicRssUrls",
                 List.of("https://example.com/rss")
         );
 
@@ -264,7 +270,7 @@ public class NewsImportServiceTest {
                 "Pending article",
                 "https://example.com/pending",
                 "2026-09-15"
-        );
+                , NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.com/rss"))
                 .thenReturn(List.of());
@@ -325,7 +331,7 @@ public class NewsImportServiceTest {
 
         ReflectionTestUtils.setField(
                 service,
-                "rssUrls",
+                "servicePublicRssUrls",
                 List.of("https://example.com/rss")
         );
 
@@ -333,7 +339,7 @@ public class NewsImportServiceTest {
                 "Failed article",
                 "https://example.com/failed",
                 "2026-09-15"
-        );
+                , NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.com/rss"))
                 .thenReturn(List.of());
@@ -395,11 +401,11 @@ public class NewsImportServiceTest {
                 newsPublicationService
         );
 
-        ReflectionTestUtils.setField(service, "rssUrls", List.of("https://example.com/rss"));
+        ReflectionTestUtils.setField(service, "servicePublicRssUrls", List.of("https://example.com/rss"));
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", "2026-09-04");
+        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", "2026-09-04", NewsSource.SERVICE_PUBLIC);
 
 
         NewsSummary summary = new NewsSummary(
@@ -410,7 +416,8 @@ public class NewsImportServiceTest {
         when(rssFeedReader.read("https://example.com/rss"))
                 .thenReturn(List.of(rssItem));
 
-        when(newsMapper.mapToNewsArticle(rssItem))
+        when(newsMapper.mapToNewsArticle(
+                rssItem, NewsSource.SERVICE_PUBLIC))
                 .thenReturn(article);
 
         when(newsDuplicateFilter.removeDuplicates(List.of(article)))
@@ -480,7 +487,7 @@ public class NewsImportServiceTest {
                 "Original French title",
                 "https://example.com/article",
                 "2026-09-23"
-        );
+                , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Русский заголовок",
@@ -524,7 +531,7 @@ public class NewsImportServiceTest {
                 "Original French title",
                 "https://example.com/article",
                 "2026-09-23"
-        );
+                , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Русский заголовок",

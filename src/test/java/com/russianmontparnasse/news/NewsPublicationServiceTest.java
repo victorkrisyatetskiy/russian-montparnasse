@@ -32,7 +32,7 @@ public class NewsPublicationServiceTest {
                 "French news",
                 "https://example.com/article",
                 "2026-10-10"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Новость на русском",
@@ -71,7 +71,7 @@ public class NewsPublicationServiceTest {
                 "French news",
                 "https://example.com/article",
                 "2026-10-10"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Новость на русском",
@@ -132,7 +132,7 @@ public class NewsPublicationServiceTest {
                 "French news",
                 "https://example.com/article",
                 "2026-10-14"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Новость на русском",
@@ -178,7 +178,7 @@ public class NewsPublicationServiceTest {
                 "French news",
                 "https://example.com/article",
                 "2026-10-14"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Новость на русском",

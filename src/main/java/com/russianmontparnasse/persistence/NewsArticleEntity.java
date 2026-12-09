@@ -2,6 +2,7 @@ package com.russianmontparnasse.persistence;
 
 import com.russianmontparnasse.news.NewsCategory;
 import com.russianmontparnasse.news.NewsProcessingStatus;
+import com.russianmontparnasse.news.NewsSource;
 import jakarta.persistence.*;
 
 @Entity
@@ -20,6 +21,10 @@ public class NewsArticleEntity {
     private String publishedDate;
 
     @Enumerated(EnumType.STRING)
+    private NewsSource source;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private NewsProcessingStatus status;
 
     private Boolean published;
@@ -40,10 +45,11 @@ public class NewsArticleEntity {
     public NewsArticleEntity() {
     }
 
-    public NewsArticleEntity(String title, String link, String publishedDate) {
+    public NewsArticleEntity(String title, String link, String publishedDate, NewsSource source) {
         this.title = title;
         this.link = link;
         this.publishedDate = publishedDate;
+        this.source = source;
         this.status = NewsProcessingStatus.NEW;
         this.published = false;
     }
@@ -136,4 +142,11 @@ public class NewsArticleEntity {
         this.publishedDate = publishedDate;
     }
 
+    public NewsSource getSource() {
+        return source;
+    }
+
+    public void setSource(NewsSource source) {
+        this.source = source;
+    }
 }

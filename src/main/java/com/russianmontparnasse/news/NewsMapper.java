@@ -8,15 +8,19 @@ import org.springframework.stereotype.Component;
 public class NewsMapper {
 
     // Existing method
-    public NewsArticle mapToNewsArticle(RssItem rssItem) {
+    public NewsArticle mapToNewsArticle(RssItem rssItem, NewsSource source) {
         if (rssItem == null) {
             throw new IllegalArgumentException("RssItem cannot be null");
+        }
+        if (source == null){
+            throw new IllegalArgumentException("NewsSource cannot be null");
         }
 
         return new NewsArticle(
                 rssItem.title(),
                 rssItem.link(),
-                rssItem.publishedDate()
+                rssItem.publishedDate(),
+                source
         );
     }
 
@@ -29,7 +33,8 @@ public class NewsMapper {
         return new NewsArticle(
                 entity.getTitle(),
                 entity.getLink(),
-                entity.getPublishedDate()
+                entity.getPublishedDate(),
+                entity.getSource()
         );
     }
 }

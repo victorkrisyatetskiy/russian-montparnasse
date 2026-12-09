@@ -2,6 +2,7 @@ package com.russianmontparnasse.telegram;
 
 import com.russianmontparnasse.news.NewsArticle;
 import com.russianmontparnasse.news.NewsCategory;
+import com.russianmontparnasse.news.NewsSource;
 import com.russianmontparnasse.news.NewsSummary;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,7 +21,7 @@ public class TelegramMessageFormatterTest {
                 "French title",
                 "https://example.com/article",
                 "2029-09-15"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Крайний срок подачи декларации — 20 мая 2026 года",
@@ -65,7 +66,7 @@ public class TelegramMessageFormatterTest {
                 "French title",
                 "https://example.com/article",
                 "2026-09-16"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Заголовок",
@@ -83,7 +84,7 @@ public class TelegramMessageFormatterTest {
                 "French title",
                 "https://example.com/article?a=1&b=2",
                 "2029-09-75"
-        );
+        , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
                 "Доход < 10 000 € & новые правила",
