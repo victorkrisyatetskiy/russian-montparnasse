@@ -29,7 +29,7 @@ public class TelegramMessageFormatterTest {
                 "Проверьте срок для своего департамента."
         );
 
-        String result = formatter.format(article, summary, NewsCategory.TAXES);
+        String result = formatter.format(article, summary, NewsCategory.ECONOMY);
 
         assertEquals("""
                 <b>Крайний срок подачи декларации — 20 мая 2026 года</b>
@@ -39,26 +39,25 @@ public class TelegramMessageFormatterTest {
                 <b>Подробности:</b>
                 Декларацию необходимо подать до 20 мая 2026 года.
                 
-                #налоги
+                #экономика
                 
                 Источник: https://example.com/article""", result);
     }
 
     @ParameterizedTest
     @CsvSource({
-            "TAXES, #налоги",
-            "SOCIAL_BENEFITS, #соцподдержка",
+            "POLITICS, #политика",
+            "ECONOMY, #экономика",
+            "SOCIETY, #общество",
             "HEALTHCARE, #здоровье",
             "EMPLOYMENT, #работа",
-            "HOUSING, #жилье",
-            "FAMILY, #семья",
             "EDUCATION, #образование",
-            "IMMIGRATION, #иммиграция",
             "ADMINISTRATION, #документы",
-            "TRANSPORT, #транспорт",
-            "FINANCE, #финансы",
-            "CONSUMER_RIGHTS, #правапотребителей",
+            "IMMIGRATION, #иммиграция",
+            "DAILY_LIFE, #повседневнаяжизнь",
             "SECURITY, #безопасность",
+            "CULTURE, #культура",
+            "SPORT, #спорт",
             "OTHER, #другое"
     })
     void shouldAddHashTegForCategory(NewsCategory category, String expectedHashTag) {
@@ -92,7 +91,7 @@ public class TelegramMessageFormatterTest {
                 "Проверьте A & B."
         );
 
-        String result = formatter.format(article, summary, NewsCategory.TAXES);
+        String result = formatter.format(article, summary, NewsCategory.ECONOMY);
 
         assertTrue(result.contains("<b>Доход &lt; 10 000 € &amp; новые правила</b>"));
         assertTrue(result.contains("Для дохода &gt; 5 000 € действуют новые условия."));

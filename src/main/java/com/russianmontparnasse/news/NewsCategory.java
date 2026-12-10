@@ -1,18 +1,18 @@
 package com.russianmontparnasse.news;
 
 public enum NewsCategory {
-    TAXES,
-    SOCIAL_BENEFITS,
-    HEALTHCARE,
-    EMPLOYMENT,
-    HOUSING,
-    FAMILY,
-    EDUCATION,
-    IMMIGRATION,
-    ADMINISTRATION,
-    TRANSPORT,
-    FINANCE,
-    CONSUMER_RIGHTS,
-    SECURITY,
-    OTHER
+        POLITICS,
+        ECONOMY,
+        SOCIETY,
+        HEALTHCARE,
+        EMPLOYMENT,
+        EDUCATION,
+        ADMINISTRATION,
+        IMMIGRATION,
+        DAILY_LIFE,
+        SECURITY,
+        CULTURE,
+        SPORT,
+        OTHER
 }
+

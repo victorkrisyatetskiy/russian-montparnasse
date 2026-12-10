@@ -19,19 +19,18 @@ public class TelegramMessageFormatter {
 
     private String categoryHashtag(NewsCategory category) {
         return switch (category) {
-            case TAXES -> "#налоги";
-            case SOCIAL_BENEFITS -> "#соцподдержка";
+            case POLITICS -> "#политика";
+            case ECONOMY -> "#экономика";
+            case SOCIETY -> "#общество";
             case HEALTHCARE -> "#здоровье";
             case EMPLOYMENT -> "#работа";
-            case HOUSING -> "#жилье";
-            case FAMILY -> "#семья";
             case EDUCATION -> "#образование";
-            case IMMIGRATION -> "#иммиграция";
             case ADMINISTRATION -> "#документы";
-            case TRANSPORT -> "#транспорт";
-            case FINANCE -> "#финансы";
-            case CONSUMER_RIGHTS -> "#правапотребителей";
+            case IMMIGRATION -> "#иммиграция";
+            case DAILY_LIFE -> "#повседневнаяжизнь";
             case SECURITY -> "#безопасность";
+            case CULTURE -> "#культура";
+            case SPORT -> "#спорт";
             case OTHER -> "#другое";
         };
     }

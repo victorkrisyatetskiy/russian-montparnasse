@@ -21,6 +21,7 @@ public class NewsArticleEntity {
     private String publishedDate;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private NewsSource source;
 
     @Enumerated(EnumType.STRING)

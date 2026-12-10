@@ -6,14 +6,22 @@ import com.russianmontparnasse.rss.RssItem;
 import com.russianmontparnasse.telegram.TelegramMessageFormatter;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 @SpringBootTest(properties = {
         "news.import.runner.enabled=false",
-        "spring.task.scheduling.enabled=false"})
+        "spring.task.scheduling.enabled=false",
+        "spring.datasource.url=jdbc:h2:mem:news-preview-test",
+        "spring.jpa.hibernate.ddl-auto=create-drop"
+})
 public class NewsPreviewIntegrationTest {
     @Autowired
     private ArticleContentFetcher articleContentFetcher;
@@ -142,7 +150,7 @@ public class NewsPreviewIntegrationTest {
     }
 
     @Test
-   @Disabled("Calls real RSS feeds, article sources and OpenAI API")
+    @Disabled("Calls real RSS feeds, article sources and OpenAI API")
     void shouldEvaluateRelevanceForRealNewsBatch() {
         List<String> rssUrls = List.of(
                 "https://www.service-public.gouv.fr/abonnements/rss/actu-actualites-particuliers.rss",
@@ -156,7 +164,7 @@ public class NewsPreviewIntegrationTest {
 
             List<RssItem> rssItems = rssFeedReader.read(rssUrl)
                     .stream()
-                    .limit(15)
+                    .limit(10)
                     .toList();
 
             System.out.println("Loaded RSS items: " + rssItems.size());
@@ -186,6 +194,7 @@ public class NewsPreviewIntegrationTest {
             }
         }
     }
+
     @Autowired
     private NewsImportService newsImportService;
 
@@ -193,6 +202,32 @@ public class NewsPreviewIntegrationTest {
     @Disabled("Publishes a real article to Telegram")
     void shouldPublishOneProcessedArticleToTelegram() {
         newsImportService.publishProcessedArticleById(285L);
+    }
+
+    @Disabled
+    @ParameterizedTest
+    @CsvSource(value = {
+            "POLITICS | Le Parlement français a adopté une importante réforme du système électoral.",
+            "ECONOMY | Selon l'Insee, l'inflation annuelle en France atteint 3 %.",
+            "SOCIETY | La France augmente les allocations familiales de 5 %.",
+            "CULTURE | Un film français remporte la Palme d'or au Festival de Cannes.",
+            "SPORT | L'équipe de France remporte la finale de la Coupe du monde de football.",
+            "EDUCATION | Une réforme nationale modifie les conditions d'accès aux universités françaises.",
+            "SECURITY | Une importante tempête provoque des évacuations dans plusieurs régions françaises."
+    }, delimiter = '|')
+    void shouldClassifyExtendedNewsCategories(
+            NewsCategory expectedCategory,
+            String articleText
+    ) {
+        RelevanceResult result =
+                newsRelevanceService.evaluate(articleText);
+
+        System.out.println("Article: " + articleText);
+        System.out.println("Expected: " + expectedCategory);
+        System.out.println("Actual: " + result);
+
+        assertTrue(result.relevant());
+        assertEquals(expectedCategory, result.category());
     }
 
 }

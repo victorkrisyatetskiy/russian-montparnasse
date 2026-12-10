@@ -28,7 +28,7 @@ public class NewsArticleRepositoryTest {
 
     @Test
     void shouldFindMostRecentUnpublishedArticle() {
-        NewsArticleEntity olderArticle = new NewsArticleEntity();
+        NewsArticleEntity olderArticle = createArticle();
 
         olderArticle.setTitle("OlderNews");
         olderArticle.setLink("https://example.com/older");
@@ -37,7 +37,7 @@ public class NewsArticleRepositoryTest {
         olderArticle.setRelevant(true);
         olderArticle.setPublished(false);
 
-        NewsArticleEntity newerArticle = new NewsArticleEntity();
+        NewsArticleEntity newerArticle = createArticle();
 
         newerArticle.setTitle("NewerNews");
         newerArticle.setLink("https://example.com/newer");
@@ -50,10 +50,10 @@ public class NewsArticleRepositoryTest {
         newsArticleRepository.save(newerArticle);
 
         List<NewsArticleEntity> result = newsArticleRepository.findRecentUnpublished(
-                        NewsProcessingStatus.PROCESSED,
-                        "2026-10-10",
-                        PageRequest.of(0, 1)
-                );
+                NewsProcessingStatus.PROCESSED,
+                "2026-10-10",
+                PageRequest.of(0, 1)
+        );
 
         assertEquals(1, result.size());
         assertEquals(newerArticle.getLink(), result.get(0).getLink());
@@ -61,7 +61,7 @@ public class NewsArticleRepositoryTest {
 
     @Test
     void shouldExcludeOutdatedArticles() {
-        NewsArticleEntity outdatedArticle = new NewsArticleEntity();
+        NewsArticleEntity outdatedArticle = createArticle();
 
         outdatedArticle.setTitle("OutdatedNews");
         outdatedArticle.setLink("https://example.com/outdated");
@@ -84,7 +84,7 @@ public class NewsArticleRepositoryTest {
 
     @Test
     void shouldExcludePublishedArticles() {
-        NewsArticleEntity publishedArticle = new NewsArticleEntity();
+        NewsArticleEntity publishedArticle = createArticle();
 
         publishedArticle.setTitle("PublishedNews");
         publishedArticle.setLink("https://example.com/published");
@@ -107,7 +107,7 @@ public class NewsArticleRepositoryTest {
 
     @Test
     void shouldExcludeIrrelevantArticles() {
-        NewsArticleEntity irrelevantArticle = new NewsArticleEntity();
+        NewsArticleEntity irrelevantArticle = createArticle();
 
         irrelevantArticle.setTitle("IrrelevantNews");
         irrelevantArticle.setLink("https://example.com/irrelevant");
@@ -130,8 +130,7 @@ public class NewsArticleRepositoryTest {
 
     @Test
     void shouldExcludeUnprocessedArticles() {
-        NewsArticleEntity unprocessedArticle = new NewsArticleEntity();
-
+        NewsArticleEntity unprocessedArticle = createArticle();
         unprocessedArticle.setTitle("UnprocessedNews");
         unprocessedArticle.setLink("https://example.com/unprocessed");
         unprocessedArticle.setPublishedDate("2026-10-16T00:00:00+02:00");
@@ -153,7 +152,7 @@ public class NewsArticleRepositoryTest {
 
     @Test
     void shouldIncludeArticlePublishedOnMinDate() {
-        NewsArticleEntity boundaryArticle = new NewsArticleEntity();
+        NewsArticleEntity boundaryArticle = createArticle();
 
         boundaryArticle.setTitle("BoundaryNews");
         boundaryArticle.setLink("https://example.com/boundary");
@@ -192,6 +191,12 @@ public class NewsArticleRepositoryTest {
                 .orElseThrow();
 
         assertEquals(NewsSource.INSEE, found.getSource());
+    }
+
+    private NewsArticleEntity createArticle() {
+        NewsArticleEntity article = new NewsArticleEntity();
+        article.setSource(NewsSource.SERVICE_PUBLIC);
+        return article;
     }
 
 }
