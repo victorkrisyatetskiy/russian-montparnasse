@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.Mockito;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,7 +32,7 @@ public class NewsPublicationServiceTest {
         NewsArticle article = new NewsArticle(
                 "French news",
                 "https://example.com/article",
-                "2026-10-10"
+                Instant.parse("2026-10-09T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
@@ -70,7 +71,7 @@ public class NewsPublicationServiceTest {
         NewsArticle article = new NewsArticle(
                 "French news",
                 "https://example.com/article",
-                "2026-10-10"
+                Instant.parse("2026-10-09T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
@@ -131,7 +132,7 @@ public class NewsPublicationServiceTest {
         NewsArticle article = new NewsArticle(
                 "French news",
                 "https://example.com/article",
-                "2026-10-14"
+                Instant.parse("2026-10-13T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
@@ -177,7 +178,7 @@ public class NewsPublicationServiceTest {
         NewsArticle article = new NewsArticle(
                 "French news",
                 "https://example.com/article",
-                "2026-10-14"
+                Instant.parse("2026-10-13T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(

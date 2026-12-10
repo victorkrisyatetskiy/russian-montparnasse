@@ -6,6 +6,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class NewsMapper {
+    private final NewsDateNormalizer newsDateNormalizer;
+
+    public NewsMapper(NewsDateNormalizer newsDateNormalizer) {
+        this.newsDateNormalizer = newsDateNormalizer;
+    }
 
     // Existing method
     public NewsArticle mapToNewsArticle(RssItem rssItem, NewsSource source) {
@@ -19,7 +24,7 @@ public class NewsMapper {
         return new NewsArticle(
                 rssItem.title(),
                 rssItem.link(),
-                rssItem.publishedDate(),
+                newsDateNormalizer.normalize(rssItem.publishedDate()),
                 source
         );
     }

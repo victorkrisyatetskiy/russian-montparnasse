@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.time.Instant;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NewsDuplicateFilterTest {
@@ -20,10 +20,10 @@ class NewsDuplicateFilterTest {
     @Test
     void testRemoveDuplicateNonNullLinks() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03", NewsSource.SERVICE_PUBLIC)); // Duplicate link
-        articles.add(new NewsArticle("Title 4", "https://example.com/3", "2023-01-04", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 1", "https://example.com/1", Instant.parse("2022-12-31T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/2", Instant.parse("2023-01-01T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", "https://example.com/1", Instant.parse("2023-01-02T23:00:00Z"), NewsSource.SERVICE_PUBLIC)); // Duplicate link
+        articles.add(new NewsArticle("Title 4", "https://example.com/3", Instant.parse("2023-01-03T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
 
         List<NewsArticle> result = newsDuplicateFilter.removeDuplicates(articles);
 
@@ -36,10 +36,10 @@ class NewsDuplicateFilterTest {
     @Test
     void testOriginalOrderPreserved() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03", NewsSource.SERVICE_PUBLIC)); // Duplicate link
-        articles.add(new NewsArticle("Title 4", "https://example.com/3", "2023-01-04", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 1", "https://example.com/1", Instant.parse("2022-12-31T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/2", Instant.parse("2023-01-01T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", "https://example.com/1", Instant.parse("2023-01-02T23:00:00Z"), NewsSource.SERVICE_PUBLIC)); // Duplicate link
+        articles.add(new NewsArticle("Title 4", "https://example.com/3", Instant.parse("2023-01-03T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
 
         List<NewsArticle> result = newsDuplicateFilter.removeDuplicates(articles);
 
@@ -52,10 +52,10 @@ class NewsDuplicateFilterTest {
     @Test
     void testAllArticlesWithNullLinksPreserved() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", null, "2023-01-01", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 2", "https://example.com/1", "2023-01-02", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 3", null, "2023-01-03", NewsSource.SERVICE_PUBLIC)); // Null link preserved
-        articles.add(new NewsArticle("Title 4", "https://example.com/1", "2023-01-04", NewsSource.SERVICE_PUBLIC)); // Duplicate link
+        articles.add(new NewsArticle("Title 1", null, Instant.parse("2022-12-31T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/1", Instant.parse("2023-01-01T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", null, Instant.parse("2023-01-02T23:00:00Z"), NewsSource.SERVICE_PUBLIC)); // Null link preserved
+        articles.add(new NewsArticle("Title 4", "https://example.com/1", Instant.parse("2023-01-03T23:00:00Z"), NewsSource.SERVICE_PUBLIC)); // Duplicate link
 
         List<NewsArticle> result = newsDuplicateFilter.removeDuplicates(articles);
 
@@ -87,9 +87,9 @@ class NewsDuplicateFilterTest {
     @Test
     void testOriginalInputListNotModified() {
         List<NewsArticle> articles = new ArrayList<>();
-        articles.add(new NewsArticle("Title 1", "https://example.com/1", "2023-01-01", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 2", "https://example.com/2", "2023-01-02", NewsSource.SERVICE_PUBLIC));
-        articles.add(new NewsArticle("Title 3", "https://example.com/1", "2023-01-03", NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 1", "https://example.com/1", Instant.parse("2022-12-31T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 2", "https://example.com/2", Instant.parse("2023-01-01T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
+        articles.add(new NewsArticle("Title 3", "https://example.com/1", Instant.parse("2023-01-01T23:00:00Z"), NewsSource.SERVICE_PUBLIC));
 
         List<NewsArticle> articlesCopy = new ArrayList<>(articles);
 

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.time.Instant;
 
 @Service
 public class NewsPersistenceService {
@@ -159,10 +160,14 @@ public class NewsPersistenceService {
     }
 
     public Optional<ProcessedNewsArticle> findNextUnpublished() {
-        LocalDate minDate = LocalDate.now(ZoneId.of("Europe/Paris")).minusDays(6);
-        return newsArticleRepository.findRecentUnpublished(
+        ZoneId parisZone = ZoneId.of("Europe/Paris");
+
+        Instant minDate = LocalDate.now(parisZone)
+                .minusDays(6)
+                .atStartOfDay(parisZone)
+                .toInstant();        return newsArticleRepository.findRecentUnpublished(
                 NewsProcessingStatus.PROCESSED,
-                        minDate.toString(),
+                        minDate,
                         PageRequest.of(0,1))
                 .stream().findFirst()
                 .map(entity -> {

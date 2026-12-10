@@ -41,6 +41,9 @@ public class NewsPreviewIntegrationTest {
     @Autowired
     private RssFeedReader rssFeedReader;
 
+    @Autowired
+    private NewsMapper newsMapper;
+
     @Test
     @Disabled("Calls real article source and OpenAI API")
     void shouldGenerateTelegramPreviewForRealArticle() {
@@ -125,10 +128,8 @@ public class NewsPreviewIntegrationTest {
                 NewsSummary summary =
                         newsSummaryService.summarize(articleText);
 
-                NewsArticle article = new NewsArticle(
-                        item.title(),
-                        item.link(),
-                        item.publishedDate(),
+                NewsArticle article = newsMapper.mapToNewsArticle(
+                        item,
                         NewsSource.SERVICE_PUBLIC
                 );
 

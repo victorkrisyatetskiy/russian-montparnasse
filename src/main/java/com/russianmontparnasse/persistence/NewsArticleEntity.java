@@ -5,6 +5,8 @@ import com.russianmontparnasse.news.NewsProcessingStatus;
 import com.russianmontparnasse.news.NewsSource;
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "news_articles")
 public class NewsArticleEntity {
@@ -18,7 +20,7 @@ public class NewsArticleEntity {
     @Column(unique = true)
     private String link;
 
-    private String publishedDate;
+    private Instant publishedDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -46,7 +48,7 @@ public class NewsArticleEntity {
     public NewsArticleEntity() {
     }
 
-    public NewsArticleEntity(String title, String link, String publishedDate, NewsSource source) {
+    public NewsArticleEntity(String title, String link, Instant publishedDate, NewsSource source) {
         this.title = title;
         this.link = link;
         this.publishedDate = publishedDate;
@@ -135,11 +137,11 @@ public class NewsArticleEntity {
         this.link = link;
     }
 
-    public String getPublishedDate() {
+    public Instant getPublishedDate() {
         return publishedDate;
     }
 
-    public void setPublishedDate(String publishedDate) {
+    public void setPublishedDate(Instant publishedDate) {
         this.publishedDate = publishedDate;
     }
 

@@ -8,6 +8,7 @@ import com.russianmontparnasse.telegram.TelegramService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,7 +51,7 @@ public class NewsImportServiceTest {
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", "2026-09-04", NewsSource.SERVICE_PUBLIC);
+        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", Instant.parse("2026-09-03T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
 
 
         NewsSummary summary = new NewsSummary(
@@ -137,7 +138,7 @@ public class NewsImportServiceTest {
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.rss", "2026-09-04", NewsSource.SERVICE_PUBLIC);
+        NewsArticle article = new NewsArticle("Test article", "https://example.rss", Instant.parse("2026-09-03T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.rss")).thenReturn(List.of(rssItem));
 
@@ -194,13 +195,13 @@ public class NewsImportServiceTest {
         NewsArticle firstArticle = new NewsArticle(
                 "First article",
                 "https://example.com/first",
-                "2026-09-09"
+                Instant.parse("2026-09-08T22:00:00Z")
                 , NewsSource.SERVICE_PUBLIC);
 
         NewsArticle secondArticle = new NewsArticle(
                 "Second article",
                 "https://example.com/second",
-                "2026-09-09"
+                Instant.parse("2026-09-08T22:00:00Z")
                 , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary secondSummary = new NewsSummary(
@@ -269,7 +270,7 @@ public class NewsImportServiceTest {
         NewsArticle pendingArticle = new NewsArticle(
                 "Pending article",
                 "https://example.com/pending",
-                "2026-09-15"
+                Instant.parse("2026-09-14T22:00:00Z")
                 , NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.com/rss"))
@@ -338,7 +339,7 @@ public class NewsImportServiceTest {
         NewsArticle failedArticle = new NewsArticle(
                 "Failed article",
                 "https://example.com/failed",
-                "2026-09-15"
+                Instant.parse("2026-09-14T22:00:00Z")
                 , NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.com/rss"))
@@ -405,7 +406,7 @@ public class NewsImportServiceTest {
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", "2026-09-04", NewsSource.SERVICE_PUBLIC);
+        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", Instant.parse("2026-09-03T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
 
 
         NewsSummary summary = new NewsSummary(
@@ -486,7 +487,7 @@ public class NewsImportServiceTest {
         NewsArticle article = new NewsArticle(
                 "Original French title",
                 "https://example.com/article",
-                "2026-09-23"
+                Instant.parse("2026-09-22T22:00:00Z")
                 , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
@@ -530,7 +531,7 @@ public class NewsImportServiceTest {
         NewsArticle article = new NewsArticle(
                 "Original French title",
                 "https://example.com/article",
-                "2026-09-23"
+                Instant.parse("2026-09-22T22:00:00Z")
                 , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(

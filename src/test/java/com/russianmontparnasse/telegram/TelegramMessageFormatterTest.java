@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.time.Instant;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,7 +22,7 @@ public class TelegramMessageFormatterTest {
         NewsArticle article = new NewsArticle(
                 "French title",
                 "https://example.com/article",
-                "2029-09-15"
+                Instant.parse("2029-09-14T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
@@ -64,7 +66,7 @@ public class TelegramMessageFormatterTest {
         NewsArticle article = new NewsArticle(
                 "French title",
                 "https://example.com/article",
-                "2026-09-16"
+                Instant.parse("2026-09-15T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(
@@ -82,7 +84,7 @@ public class TelegramMessageFormatterTest {
         NewsArticle article = new NewsArticle(
                 "French title",
                 "https://example.com/article?a=1&b=2",
-                "2029-09-75"
+                Instant.parse("2029-09-14T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         NewsSummary summary = new NewsSummary(

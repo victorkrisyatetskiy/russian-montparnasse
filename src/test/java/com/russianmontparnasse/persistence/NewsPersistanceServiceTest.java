@@ -6,6 +6,9 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -20,8 +23,8 @@ class NewsPersistenceServiceTest {
 
     @Test
     void testOnlyNewArticlesAreSaved() {
-        NewsArticle oldArticle = new NewsArticle("Existing Title", "http://existing-link.com", "2023-10-15", NewsSource.SERVICE_PUBLIC);
-        NewsArticle newArticle = new NewsArticle("New Title", "http://new-link.com", "2023-10-16", NewsSource.SERVICE_PUBLIC);
+        NewsArticle oldArticle = new NewsArticle("Existing Title", "http://existing-link.com", Instant.parse("2023-10-14T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
+        NewsArticle newArticle = new NewsArticle("New Title", "http://new-link.com", Instant.parse("2023-10-15T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
         when(newsArticleRepository.existsByLink("http://existing-link.com")).thenReturn(true);
         when(newsArticleRepository.existsByLink("http://new-link.com")).thenReturn(false);
 
@@ -33,7 +36,7 @@ class NewsPersistenceServiceTest {
 
         assertEquals("New Title", savedEntity.getTitle());
         assertEquals("http://new-link.com", savedEntity.getLink());
-        assertEquals("2023-10-16", savedEntity.getPublishedDate());
+        assertEquals(Instant.parse("2023-10-15T22:00:00Z"), savedEntity.getPublishedDate());
     }
 
     @Test
@@ -51,7 +54,7 @@ class NewsPersistenceServiceTest {
     @Test
     void testInputListIsNotModified() {
         List<NewsArticle> originalList = new ArrayList<>();
-        originalList.add(new NewsArticle("Title", "http://link.com", "2023-10-17", NewsSource.SERVICE_PUBLIC));
+        originalList.add(new NewsArticle("Title", "http://link.com", Instant.parse("2023-10-16T22:00:00Z"), NewsSource.SERVICE_PUBLIC));
         List<NewsArticle> copy = new ArrayList<>(originalList);
 
         newsPersistenceService.saveNews(originalList);
@@ -64,7 +67,7 @@ class NewsPersistenceServiceTest {
         NewsArticleEntity entity = new NewsArticleEntity(
                 "Test article",
                 "https://example.com/article",
-                "2026-09-15"
+                Instant.parse("2026-09-14T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
         when(newsArticleRepository.findByLink("https://example.com/article")).thenReturn(Optional.of(entity));
 
@@ -78,7 +81,7 @@ class NewsPersistenceServiceTest {
         NewsArticleEntity entity = new NewsArticleEntity(
                 "Failed article",
                 "https://example.com/article",
-                "2026-09-15"
+                Instant.parse("2026-09-14T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         entity.setStatus(NewsProcessingStatus.FAILED);
@@ -90,7 +93,7 @@ class NewsPersistenceServiceTest {
         assertEquals(1, result.size());
         assertEquals("Failed article", result.get(0).title());
         assertEquals("https://example.com/article", result.get(0).link());
-        assertEquals("2026-09-15", result.get(0).publishedDate());
+        assertEquals( Instant.parse("2026-09-14T22:00:00Z"), result.get(0).publishedDate());
 
         verify(newsArticleRepository).findByStatus(NewsProcessingStatus.FAILED);
     }
@@ -100,7 +103,7 @@ class NewsPersistenceServiceTest {
         NewsArticleEntity entity = new NewsArticleEntity(
                 "French title",
                 "https://example.com/article",
-                "2026-09-23"
+                Instant.parse("2026-09-22T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         entity.setStatus(NewsProcessingStatus.PROCESSED);
@@ -117,7 +120,7 @@ class NewsPersistenceServiceTest {
 
         assertEquals("French title", result.article().title());
         assertEquals("https://example.com/article", result.article().link());
-        assertEquals("2026-09-23", result.article().publishedDate());
+        assertEquals(Instant.parse("2026-09-22T22:00:00Z"), result.article().publishedDate());
         assertEquals("Русский заголовок", result.summary().title());
         assertEquals("Русский текст новости", result.summary().summary());
         assertEquals("Главное для читателя", result.summary().keyPoint());
@@ -135,7 +138,7 @@ class NewsPersistenceServiceTest {
         NewsArticleEntity entity = new NewsArticleEntity(
                 "French title",
                 "https://example.com/article",
-                "2026-09-23"
+                Instant.parse("2026-09-22T22:00:00Z")
         , NewsSource.SERVICE_PUBLIC);
 
         entity.setStatus(NewsProcessingStatus.PROCESSED);
@@ -159,7 +162,7 @@ class NewsPersistenceServiceTest {
     @Test
     void shouldReturnEmptyWhenNoUnpublishedArticles(){
         when(newsArticleRepository.findRecentUnpublished(eq(NewsProcessingStatus.PROCESSED),
-                anyString(),
+                any(Instant.class),
                 any(Pageable.class)))
                 .thenReturn(List.of());
 
@@ -171,10 +174,11 @@ class NewsPersistenceServiceTest {
     @Test
     void shouldReturnNextUnpublishedArticle() {
         NewsArticleEntity entity = new NewsArticleEntity();
+        entity.setSource(NewsSource.SERVICE_PUBLIC);
 
         entity.setTitle("French news");
         entity.setLink("https://example.com/article");
-        entity.setPublishedDate("2026-10-14");
+        entity.setPublishedDate(Instant.parse("2026-10-13T22:00:00Z"));
         entity.setRussianTitle("Новость на русском");
         entity.setRussianSummary("Подробное описание новости");
         entity.setKeyPoint("Главный вывод");
@@ -182,7 +186,7 @@ class NewsPersistenceServiceTest {
 
         when(newsArticleRepository.findRecentUnpublished(
                 eq(NewsProcessingStatus.PROCESSED),
-                anyString(),
+                any(Instant.class),
                 any(Pageable.class)
         )).thenReturn(List.of(entity));
 
@@ -195,14 +199,23 @@ class NewsPersistenceServiceTest {
 
         assertEquals("French news", processed.article().title());
         assertEquals("https://example.com/article", processed.article().link());
+        assertEquals(Instant.parse("2026-10-13T22:00:00Z"), processed.article().publishedDate());
+        assertEquals(NewsSource.SERVICE_PUBLIC, processed.article().source());
         assertEquals("Новость на русском", processed.summary().title());
         assertEquals("Подробное описание новости", processed.summary().summary());
         assertEquals("Главный вывод", processed.summary().keyPoint());
         assertEquals(NewsCategory.OTHER, processed.category());
 
+        ZoneId parisZone = ZoneId.of("Europe/Paris");
+
+        Instant expectedMinDate = LocalDate.now(parisZone)
+                .minusDays(6)
+                .atStartOfDay(parisZone)
+                .toInstant();
+
         verify(newsArticleRepository).findRecentUnpublished(
                 eq(NewsProcessingStatus.PROCESSED),
-                anyString(),
+                eq(expectedMinDate),
                 eq(PageRequest.of(0, 1))
         );
     }
