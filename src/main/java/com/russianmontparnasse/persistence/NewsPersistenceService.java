@@ -4,18 +4,15 @@ import com.russianmontparnasse.news.*;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.time.Instant;
 
 @Service
 public class NewsPersistenceService {
 
-    public void updateStatus(String link, NewsProcessingStatus status){
+    public void updateStatus(String link, NewsProcessingStatus status) {
         NewsArticleEntity entity = newsArticleRepository.findByLink(link).orElseThrow(() -> new IllegalArgumentException(
                 "Article not found: " + link
         ));
@@ -52,7 +49,7 @@ public class NewsPersistenceService {
         return savedArticles;
     }
 
-    public List<NewsArticle> findByStatus(NewsProcessingStatus status){
+    public List<NewsArticle> findByStatus(NewsProcessingStatus status) {
         return newsArticleRepository.findByStatus(status).stream().map(entity -> new NewsArticle(
                 entity.getTitle(),
                 entity.getLink(),
@@ -61,7 +58,7 @@ public class NewsPersistenceService {
         )).toList();
     }
 
-    public List<ProcessedNewsArticle> processedNotPublished(){
+    public List<ProcessedNewsArticle> processedNotPublished() {
         return newsArticleRepository.findByStatusAndRelevantTrueAndPublishedFalse(NewsProcessingStatus.PROCESSED)
                 .stream().map(entity -> {
                     NewsArticle article = new NewsArticle(
@@ -84,7 +81,7 @@ public class NewsPersistenceService {
                 }).toList();
     }
 
-    public void markAsPublished(String link){
+    public void markAsPublished(String link) {
         NewsArticleEntity entity = newsArticleRepository.findByLink(link).orElseThrow(() -> new IllegalArgumentException(
                 "Article not found" + link
         ));
@@ -93,7 +90,7 @@ public class NewsPersistenceService {
         newsArticleRepository.save(entity);
     }
 
-    public void saveProcessedContent(String link, NewsCategory category, NewsSummary summary){
+    public void saveProcessedContent(String link, NewsCategory category, NewsSummary summary) {
         NewsArticleEntity entity = newsArticleRepository.findByLink(link).orElseThrow(() -> new IllegalArgumentException("Article not found: " + link));
 
         entity.setRelevant(true);
@@ -105,7 +102,7 @@ public class NewsPersistenceService {
         newsArticleRepository.save(entity);
     }
 
-    public void  markAsIrrelevant(String link){
+    public void markAsIrrelevant(String link) {
         NewsArticleEntity entity = newsArticleRepository.findByLink(link).orElseThrow(() -> new IllegalArgumentException("Article not found: " + link));
 
         entity.setRelevant(false);
@@ -117,12 +114,12 @@ public class NewsPersistenceService {
         newsArticleRepository.save(entity);
     }
 
-    public ProcessedNewsArticle findProcessedNotPublishedById(Long id){
+    public ProcessedNewsArticle findProcessedNotPublishedById(Long id) {
         NewsArticleEntity entity = newsArticleRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Article not found: " + id
                 ));
-        if (entity.getStatus() != NewsProcessingStatus.PROCESSED){
+        if (entity.getStatus() != NewsProcessingStatus.PROCESSED) {
             throw new IllegalStateException(
                     "Article is not processed: " + id
             );
@@ -134,7 +131,7 @@ public class NewsPersistenceService {
             );
         }
 
-        if (entity.isPublished()){
+        if (entity.isPublished()) {
             throw new IllegalStateException(
                     "Article is already published: " + id
             );
@@ -160,15 +157,11 @@ public class NewsPersistenceService {
     }
 
     public Optional<ProcessedNewsArticle> findNextUnpublished() {
-        ZoneId parisZone = ZoneId.of("Europe/Paris");
-
-        Instant minDate = LocalDate.now(parisZone)
-                .minusDays(6)
-                .atStartOfDay(parisZone)
-                .toInstant();        return newsArticleRepository.findRecentUnpublished(
-                NewsProcessingStatus.PROCESSED,
+        Instant minDate = NewsFreshnessPolicy.minimumPublishedDate(Instant.now());
+        return newsArticleRepository.findRecentUnpublished(
+                        NewsProcessingStatus.PROCESSED,
                         minDate,
-                        PageRequest.of(0,1))
+                        PageRequest.of(0, 1))
                 .stream().findFirst()
                 .map(entity -> {
                     NewsArticle article = new NewsArticle(

@@ -6,9 +6,14 @@ import com.russianmontparnasse.rss.RssItem;
 import com.russianmontparnasse.telegram.TelegramMessageFormatter;
 import com.russianmontparnasse.telegram.TelegramService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,30 +33,21 @@ public class NewsImportServiceTest {
     private final NewsRelevanceService newsRelevanceService = mock(NewsRelevanceService.class);
     private final NewsSummaryService newsSummaryService = mock(NewsSummaryService.class);
     private final NewsPublicationService newsPublicationService = mock(NewsPublicationService.class);
+    private static final Clock FIXED_CLOCK = Clock.fixed(
+            Instant.parse("2026-09-15T12:00:00Z"),
+            ZoneOffset.UTC
+    );
 
 
     @Test
     void shouldFetchAndExtractContentForNewArticle() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-
-        );
+        NewsImportService service = createService();
 
         ReflectionTestUtils.setField(service, "servicePublicRssUrls", List.of("https://example.com/rss"));
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", Instant.parse("2026-09-03T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
+        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", Instant.parse("2026-09-11T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
 
 
         NewsSummary summary = new NewsSummary(
@@ -120,25 +116,13 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldNotPublishIrrelevantArticleToTelegram() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
 
         ReflectionTestUtils.setField(service, "servicePublicRssUrls", List.of("https://example.rss"));
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.rss", Instant.parse("2026-09-03T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
+        NewsArticle article = new NewsArticle("Test article", "https://example.rss", Instant.parse("2026-09-11T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
 
         when(rssFeedReader.read("https://example.rss")).thenReturn(List.of(rssItem));
 
@@ -170,19 +154,7 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldContinueProcessingWhenArticleFails() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
         ReflectionTestUtils.setField(
                 service,
                 "servicePublicRssUrls",
@@ -247,19 +219,7 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldProcessPreviouslySavedNewArticle() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
 
         ReflectionTestUtils.setField(
                 service,
@@ -316,19 +276,7 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldRetryPreviouslyFailedArticle() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
 
         ReflectionTestUtils.setField(
                 service,
@@ -388,25 +336,13 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldNotSendTelegramMessageWhenPublishingIsDisabled() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
 
         ReflectionTestUtils.setField(service, "servicePublicRssUrls", List.of("https://example.com/rss"));
 
         RssItem rssItem = mock(RssItem.class);
 
-        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", Instant.parse("2026-09-03T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
+        NewsArticle article = new NewsArticle("Test article", "https://example.com/article", Instant.parse("2026-09-11T22:00:00Z"), NewsSource.SERVICE_PUBLIC);
 
 
         NewsSummary summary = new NewsSummary(
@@ -470,19 +406,7 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldPublishProcessedArticleById() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
 
         NewsArticle article = new NewsArticle(
                 "Original French title",
@@ -514,19 +438,7 @@ public class NewsImportServiceTest {
 
     @Test
     void shouldPropagatePublicationFailure() {
-        NewsImportService service = new NewsImportService(
-                rssFeedReader,
-                newsMapper,
-                newsDuplicateFilter,
-                newsPersistenceService,
-                newsProcessor,
-                telegramMessageFormatter,
-                articleContentFetcher,
-                articleTextExtractor,
-                newsRelevanceService,
-                newsSummaryService,
-                newsPublicationService
-        );
+        NewsImportService service = createService();
 
         NewsArticle article = new NewsArticle(
                 "Original French title",
@@ -557,6 +469,172 @@ public class NewsImportServiceTest {
         verify(newsPersistenceService).findProcessedNotPublishedById(284L);
 
         verify(newsPublicationService).publish(processedArticle);
+    }
+
+    @Test
+    void shouldSkipOutdatedRssArticleBeforeProcessing() {
+        NewsImportService service = createService();
+
+        ReflectionTestUtils.setField(
+                service,
+                "servicePublicRssUrls",
+                List.of("https://example.com/rss")
+        );
+
+        RssItem rssItem = mock(RssItem.class);
+
+        NewsArticle outdatedArticle = new NewsArticle(
+                "Outdated article",
+                "https://example.com/outdated",
+                Instant.parse("2026-09-01T10:00:00Z"),
+                NewsSource.SERVICE_PUBLIC
+        );
+
+        when(rssFeedReader.read("https://example.com/rss"))
+                .thenReturn(List.of(rssItem));
+
+        when(newsMapper.mapToNewsArticle(
+                rssItem,
+                NewsSource.SERVICE_PUBLIC
+        )).thenReturn(outdatedArticle);
+
+        when(newsDuplicateFilter.removeDuplicates(List.of()))
+                .thenReturn(List.of());
+
+        service.importNews();
+
+        verify(newsDuplicateFilter).removeDuplicates(List.of());
+
+        verify(newsPersistenceService).saveNews(List.of());
+
+        verifyNoInteractions(
+                articleContentFetcher,
+                articleTextExtractor,
+                newsRelevanceService,
+                newsSummaryService,
+                newsPublicationService
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(
+            value = NewsProcessingStatus.class,
+            names = {"NEW", "FAILED"}
+    )
+    void shouldSkipOutdatedStoredArticle(NewsProcessingStatus status) {
+        NewsImportService service = createService();
+
+        ReflectionTestUtils.setField(
+                service,
+                "servicePublicRssUrls",
+                List.of("https://example.com/rss")
+        );
+
+        NewsArticle outdatedArticle = new NewsArticle(
+                "Outdated stored article",
+                "https://example.com/outdated",
+                Instant.parse("2026-09-01T10:00:00Z"),
+                NewsSource.SERVICE_PUBLIC
+        );
+
+        when(rssFeedReader.read("https://example.com/rss"))
+                .thenReturn(List.of());
+
+        when(newsDuplicateFilter.removeDuplicates(List.of()))
+                .thenReturn(List.of());
+
+        when(newsPersistenceService.findByStatus(status))
+                .thenReturn(List.of(outdatedArticle));
+
+        service.importNews();
+
+        verify(newsPersistenceService).findByStatus(status);
+
+        verify(newsPersistenceService).saveNews(List.of());
+
+        verifyNoInteractions(
+                articleContentFetcher,
+                articleTextExtractor,
+                newsRelevanceService,
+                newsSummaryService,
+                newsPublicationService
+        );
+    }
+
+    @Test
+    void shouldSkipArticlePublishedBeforeSourceStartDate() {
+        NewsImportService service = createService();
+
+        ReflectionTestUtils.setField(
+                service,
+                "servicePublicRssUrls",
+                List.of("https://example.com/rss")
+        );
+
+        ReflectionTestUtils.setField(
+                service,
+                "servicePublicStartDate",
+                LocalDate.of(2026, 9, 15)
+        );
+
+        RssItem rssItem = mock(RssItem.class);
+
+        NewsArticle article = new NewsArticle(
+                "Article before source start date",
+                "https://example.com/before-start",
+                Instant.parse("2026-09-14T10:00:00Z"),
+                NewsSource.SERVICE_PUBLIC
+        );
+
+        when(rssFeedReader.read("https://example.com/rss"))
+                .thenReturn(List.of(rssItem));
+
+        when(newsMapper.mapToNewsArticle(
+                rssItem,
+                NewsSource.SERVICE_PUBLIC
+        )).thenReturn(article);
+
+        when(newsDuplicateFilter.removeDuplicates(List.of()))
+                .thenReturn(List.of());
+
+        service.importNews();
+
+        verify(newsDuplicateFilter).removeDuplicates(List.of());
+
+        verify(newsPersistenceService).saveNews(List.of());
+
+        verifyNoInteractions(
+                articleContentFetcher,
+                articleTextExtractor,
+                newsRelevanceService,
+                newsSummaryService,
+                newsPublicationService
+        );
+    }
+
+    private NewsImportService createService() {
+        NewsImportService service = new NewsImportService(
+                rssFeedReader,
+                newsMapper,
+                newsDuplicateFilter,
+                newsPersistenceService,
+                newsProcessor,
+                telegramMessageFormatter,
+                articleContentFetcher,
+                articleTextExtractor,
+                newsRelevanceService,
+                newsSummaryService,
+                newsPublicationService,
+                FIXED_CLOCK
+        );
+
+        ReflectionTestUtils.setField(
+                service,
+                "servicePublicStartDate",
+                LocalDate.of(2026, 9, 1)
+        );
+
+        return service;
     }
 
 }

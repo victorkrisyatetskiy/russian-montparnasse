@@ -8,6 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,8 +36,13 @@ public class NewsImportService {
 
     private final NewsPublicationService newsPublicationService;
 
+    private final Clock clock;
+
     @Value("${rss.feed.service-public.urls}")
     private List<String> servicePublicRssUrls;
+
+    @Value("${news.source.service-public.start-date}")
+    private LocalDate servicePublicStartDate;
 
     public NewsImportService(
             RssFeedReader rssFeedReader,
@@ -45,7 +53,8 @@ public class NewsImportService {
             TelegramMessageFormatter telegramMessageFormatter, ArticleContentFetcher articleContentFetcher,
             ArticleTextExtractor articleTextExtractor, NewsRelevanceService newsRelevanceService,
             NewsSummaryService newsSummaryService,
-            NewsPublicationService newsPublicationService) {
+            NewsPublicationService newsPublicationService,
+            Clock clock) {
         this.rssFeedReader = rssFeedReader;
         this.newsMapper = newsMapper;
         this.newsDuplicateFilter = newsDuplicateFilter;
@@ -57,6 +66,7 @@ public class NewsImportService {
         this.newsRelevanceService = newsRelevanceService;
         this.newsSummaryService = newsSummaryService;
         this.newsPublicationService = newsPublicationService;
+        this.clock = clock;
     }
 
     private List<NewsArticle> readArticles(
@@ -74,18 +84,44 @@ public class NewsImportService {
 
             logger.info("Starting news import job");
 
+            Instant now = Instant.now(clock);
+
             List<NewsArticle> articles = readArticles(
                     servicePublicRssUrls,
                     NewsSource.SERVICE_PUBLIC
             );
 
             logger.info("Imported {} news articles", articles.size());
-            List<NewsArticle> uniqueArticles = newsDuplicateFilter.removeDuplicates(articles);
-            logger.info("{} unique news articles remain after duplicate filtering", uniqueArticles.size());
 
-            List<NewsArticle> failedArticles = newsPersistenceService.findByStatus(NewsProcessingStatus.FAILED);
+            List<NewsArticle> eligibleArticles = articles.stream()
+                    .filter(article -> isEligibleForImport(article, now))
+                    .toList();
 
-            List<NewsArticle> newArticles = newsPersistenceService.findByStatus(NewsProcessingStatus.NEW);
+            logger.info(
+                    "Freshness filtering: {} eligible, {} skipped",
+                    eligibleArticles.size(),
+                    articles.size() - eligibleArticles.size()
+            );
+
+            List<NewsArticle> uniqueArticles =
+                    newsDuplicateFilter.removeDuplicates(eligibleArticles);
+
+            logger.info(
+                    "{} unique news articles remain after duplicate filtering",
+                    uniqueArticles.size()
+            );
+
+            List<NewsArticle> failedArticles = newsPersistenceService
+                    .findByStatus(NewsProcessingStatus.FAILED)
+                    .stream()
+                    .filter(article -> isEligibleForImport(article, now))
+                    .toList();
+
+            List<NewsArticle> newArticles = newsPersistenceService
+                    .findByStatus(NewsProcessingStatus.NEW)
+                    .stream()
+                    .filter(article -> isEligibleForImport(article, now))
+                    .toList();
 
             List<NewsArticle> savedArticles = newsPersistenceService.saveNews(uniqueArticles);
 
@@ -189,5 +225,17 @@ public class NewsImportService {
         ProcessedNewsArticle article = newsPersistenceService.findProcessedNotPublishedById(id);
 
         newsPublicationService.publish(article);
+    }
+
+    private boolean isEligibleForImport(NewsArticle article, Instant now) {
+        if (article.source() != NewsSource.SERVICE_PUBLIC) {
+            return false;
+        }
+
+        return NewsFreshnessPolicy.isEligibleForImport(
+                article.publishedDate(),
+                servicePublicStartDate,
+                now
+        );
     }
 }
